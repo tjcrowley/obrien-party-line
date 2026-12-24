@@ -25,6 +25,7 @@ To try a call from a terminal: `.venv/bin/cellmate-pi -c config/obrien.toml run 
 | 0 | Wren operator reads the directory (invented) | |
 
 Change the cast in `config/obrien_party_line.toml` and `assets/obrien/`.
+No German characters (Darren's decision, 2026-12-23).
 
 ## Before the public uses it
 
