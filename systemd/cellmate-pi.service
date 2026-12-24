@@ -11,7 +11,7 @@ WorkingDirectory=@ROOT@
 EnvironmentFile=-/etc/cellmate/openai.env
 # lgpio writes small notification files to its working directory; keep them in the private /tmp
 Environment=LG_WD=/tmp
-ExecStart=@ROOT@/.venv/bin/cellmate-pi -c @ROOT@/config/pi.toml run
+ExecStart=@ROOT@/.venv/bin/cellmate-pi -c @ROOT@/config/obrien.toml run
 Restart=always
 RestartSec=15
 # A config error (exit 78) won't be fixed by retrying

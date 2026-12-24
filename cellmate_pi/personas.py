@@ -74,6 +74,7 @@ class Character:
     persona: str
     greetings: tuple[str, ...]
     today: tuple[str, ...] = ()
+    date: str = ""  # in-character date (YYYY-MM-DD); "" = the real date
 
     @property
     def memory_id(self) -> str:
@@ -130,11 +131,13 @@ class Directory:
         self.characters: dict[int, Character] = {}
         self.operator_lines: tuple[str, ...] = ()
         self._last_mystery: int | None = None
+        self.host: Character | None = None  # optional roster row for dial 1, replacing Cellmate
+        self.operator_name, self.operator_prompt = "Dorothy", OPERATOR_PROMPT
         if cfg.party_line.enabled:
             self._load_party_line()
 
     def _load_party_line(self) -> None:
-        with self.cfg.path("config/party_line.toml").open("rb") as fh:
+        with self.cfg.path(self.cfg.party_line.roster).open("rb") as fh:
             rows = tomllib.load(fh)["character"]
         for row in rows:
             if not row.get("enabled", True):
@@ -142,12 +145,19 @@ class Directory:
             dial = int(row["dial"])
             if dial == 0:
                 self.operator_lines = tuple(row["greetings"])
+                self.operator_name = row.get("name", self.operator_name)
+                if row.get("persona"):
+                    self.operator_prompt = self.cfg.path(row["persona"]).read_text(encoding="utf-8").strip()
+                continue
+            character = Character(dial, row["name"], row["persona"], tuple(row["greetings"]),
+                                  tuple(row.get("today", ())), row.get("date", ""))
+            if dial == 1 and self.host is None:
+                self.host = character
                 continue
             if dial in (1, 8, 9) or not 0 <= dial <= 9 or dial in self.characters:
                 raise ValueError(f"Invalid or duplicate Party Line extension {dial}")
-            self.characters[dial] = Character(dial, row["name"], row["persona"], tuple(row["greetings"]),
-                                              tuple(row.get("today", ())))
-        self.shared = self.cfg.path("assets/party_line/shared.md").read_text(encoding="utf-8").strip()
+            self.characters[dial] = character
+        self.shared = self.cfg.path(self.cfg.party_line.shared).read_text(encoding="utf-8").strip()
 
     def voice(self, name: str) -> str:
         return self.cfg.voices.get(name) or DEFAULT_VOICES.get(name, "cedar")
@@ -175,28 +185,32 @@ class Directory:
             return Persona(7,"Party Line","","","","",remember=False)
         if dial == 8:
             return self.crossed_wires(now)
-        if dial == 1:
+        ch = self.host if dial == 1 else self.characters[dial]
+        host_name = self.host.name if self.host else self.cfg.persona_name
+        if ch is None:
             name, memory_id = self.cfg.persona_name, "cellmate"
             base = self.system_prompt.replace("{name}", name)
         else:
-            ch = self.characters[dial]
             name, memory_id = ch.name, ch.memory_id
             listing = ", ".join(f"{c.name} at {d}" for d, c in sorted(self.characters.items()))
             persona = self.cfg.path(ch.persona).read_text(encoding="utf-8").strip()
-            base = f"{self.shared}\n\n{persona}\n\nDirectory: Cellmate at 1, {listing}."
+            base = f"{self.shared}\n\n{persona}\n\nDirectory: {host_name} at 1, {listing}."
         generation, calls, profile, summaries = memory.call_snapshot(
             self.cfg.memory.max_summaries_in_prompt, character_id=memory_id)
         if not self.cfg.memory.send_prior or self.cfg.memory.mode=="off":
             profile,summaries,calls=(),(),0
         elif dial!=1 and not self.cfg.memory.share_name:
             profile=()
-        if dial == 1:
+        if ch is None:
             greeting = FIRST_GREETING if calls == 0 else self.rng.choice(GREETINGS)
             pool = CELLMATE_TODAY
         else:
-            greeting = self.rng.choice(self.characters[dial].greetings)
-            pool = self.characters[dial].today
+            greeting = self.rng.choice(ch.greetings)
+            pool = ch.today
         today = pool[(now.toordinal() + dial) % len(pool)] if pool else ""
+        if ch is not None and ch.date:
+            then = datetime.fromisoformat(ch.date)
+            now = now.replace(year=then.year, month=then.month, day=then.day)
         base += "\n" + world.context(now.date(),dial,self.cfg.party_line.world_tokens)
         instructions = build_instructions(base, profile, summaries, first_call=calls == 0,
                                           opening=greeting, now=now, today=today)
@@ -292,8 +306,9 @@ class Directory:
         block, ids = self._chisme_for("Dorothy")
         aside = ""
         if block:
-            aside = (f"{OPERATOR_PROMPT}\n\n{block}\n\nYou have just finished reading the directory to the caller. "
+            aside = (f"{self.operator_prompt}\n\n{block}\n\nYou have just finished reading the directory to the caller. "
                      "Now say one or two short sentences: insist you never, ever listen in on calls, then let slip "
                      "one hyper-specific overheard detail from the gossip above, and quickly sign off.")
-        return Persona(0, "Dorothy", "dorothy", self.voice("Dorothy"), OPERATOR_PROMPT, script, remember=False,
+        return Persona(0, self.operator_name, "dorothy", self.voice(self.operator_name), self.operator_prompt, script,
+                       remember=False,
                        aside=aside, chisme_ids=ids)

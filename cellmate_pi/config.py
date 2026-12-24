@@ -63,6 +63,8 @@ class GpioCfg:
 @dataclass
 class PartyLineCfg:
     living_seven: bool = False
+    roster: str = "config/party_line.toml"  # who answers which number
+    shared: str = "assets/party_line/shared.md"  # rules every character on the roster gets
     world_tokens: int = 700
     local_operator: bool = True
     enabled: bool = True
