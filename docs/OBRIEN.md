@@ -24,12 +24,24 @@ To try a call from a terminal: `.venv/bin/cellmate-pi -c config/obrien.toml run 
 | 9 | One of 2 to 6 at random | |
 | 0 | Wren operator reads the directory (invented) | |
 
-Change the cast in `config/obrien_party_line.toml` and `assets/obrien/`.
+## Swapping the cast
+
+Each folder in `casts/` is a full set of characters. On the Pi:
+
+```sh
+./scripts/cast.sh             # list them; * marks the one in use
+./scripts/cast.sh theophany   # switch and restart the phone
+```
+
+The choice survives reboots. To make your own, copy a folder, edit `cast.toml`
+(who is on which number, greetings, voice, in-character date), the `.md` file for
+each character and `shared.md` (rules for all of them). To bench a character set
+`enabled = false`.
 No German characters (Darren's decision, 2026-12-23).
 
 ## Before the public uses it
 
-- Have a historian check every file in `assets/obrien/`. It is a first draft.
+- Have a historian check every file in `casts/obrien/`. It is a first draft.
 - Post a sign: "These are AI portrayals. Your voice is sent to OpenAI. This phone cannot call 911."
 - Call audio is sent to OpenAI and billed to the API key. Set a monthly spending limit on that project.
 - The Pi Zero 2 W needs 2.4 GHz Wi-Fi at the spot where the phone sits. Test there, with the doors closed.

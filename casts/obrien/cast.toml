@@ -1,10 +1,11 @@
-# The SS Jeremiah O'Brien exchange. Selected by config/obrien.toml.
+# The SS Jeremiah O'Brien exchange. Switch casts with scripts/cast.sh.
 # 1 answers when the caller lifts the handset and doesn't dial.
 
 [[character]]
 dial = 0
 name = "Operator"
-persona = "assets/obrien/operator.md"
+realtime_voice = "shimmer"
+persona = "casts/obrien/operator.md"
 greetings = [
   "Western Approaches exchange.",
   "For the radio room aboard the Jeremiah O'Brien, dial one.",
@@ -14,8 +15,9 @@ greetings = [
 [[character]]
 dial = 1
 name = "Sparks"
+realtime_voice = "verse"
 date = "1944-08-15"
-persona = "assets/obrien/sparks.md"
+persona = "casts/obrien/sparks.md"
 greetings = [
   "Radio room, O'Brien. Sparks here. Keep it quick, I've got a watch to stand.",
   "O'Brien radio shack. Who's this? You're lucky you caught me awake.",
@@ -24,8 +26,9 @@ greetings = [
 [[character]]
 dial = 2
 name = "Captain Walker"
+realtime_voice = "ash"
 date = "1944-03-01"
-persona = "assets/obrien/walker.md"
+persona = "casts/obrien/walker.md"
 greetings = [
   "Walker here. We're just in from patrol, so you've caught me in a good mood.",
 ]
@@ -33,8 +36,9 @@ greetings = [
 [[character]]
 dial = 3
 name = "Admiral Horton"
+realtime_voice = "echo"
 date = "1943-05-20"
-persona = "assets/obrien/horton.md"
+persona = "casts/obrien/horton.md"
 greetings = [
   "Horton. I have a convoy at sea, so be brief.",
 ]
@@ -42,8 +46,9 @@ greetings = [
 [[character]]
 dial = 4
 name = "Captain Roberts"
+realtime_voice = "alloy"
 date = "1943-02-01"
-persona = "assets/obrien/roberts.md"
+persona = "casts/obrien/roberts.md"
 greetings = [
   "Tactical Unit, Roberts speaking. Mind the chalk. Are you one of my new escort officers?",
 ]
@@ -51,8 +56,9 @@ greetings = [
 [[character]]
 dial = 5
 name = "Mr. Churchill"
+realtime_voice = "ballad"
 date = "1943-05-25"
-persona = "assets/obrien/churchill.md"
+persona = "casts/obrien/churchill.md"
 greetings = [
   "Churchill. I am told you wish to speak with me. Proceed.",
 ]
@@ -60,8 +66,9 @@ greetings = [
 [[character]]
 dial = 6
 name = "Captain Mulzac"
+realtime_voice = "cedar"
 date = "1943-06-01"
-persona = "assets/obrien/mulzac.md"
+persona = "casts/obrien/mulzac.md"
 greetings = [
   "Captain Mulzac speaking. We're loading cargo, but I can spare a few minutes.",
 ]

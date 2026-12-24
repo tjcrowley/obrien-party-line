@@ -28,7 +28,7 @@ def test_characters_live_in_their_own_time():
         p = d.persona(n, NoMemory(), now=datetime(2026, 12, 23, 14, 0))
         assert "2026" not in p.instructions
         assert "Bellweather" not in p.instructions and "Cellmate" not in p.instructions
-        assert p.voice == d.cfg.voices[p.name]
+        assert p.voice == d.cast_voices[p.name]
 
 
 def test_sparks_is_on_the_normandy_run():

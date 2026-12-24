@@ -65,6 +65,7 @@ class PartyLineCfg:
     living_seven: bool = False
     roster: str = "config/party_line.toml"  # who answers which number
     shared: str = "assets/party_line/shared.md"  # rules every character on the roster gets
+    cast: str = ""  # casts/<name>/ supplies roster and shared; var/cast (scripts/cast.sh) picks another
     world_tokens: int = 700
     local_operator: bool = True
     enabled: bool = True
@@ -189,6 +190,13 @@ def load(path: str | Path | None = None) -> Config:
         and min(c.delay_minutes, c.daily_max, c.expire_hours, cfg.memory.retention_days) >= 0
     ):
         raise ConfigError("invalid schedule or retention")
+    if cfg.party_line.cast:
+        chosen = cfg.path(cfg.memory.data_dir) / "cast"
+        name = chosen.read_text(encoding="utf-8").strip() if chosen.is_file() else cfg.party_line.cast
+        if not (cfg.path("casts") / name / "cast.toml").is_file():
+            raise ConfigError(f"No cast called {name!r} in casts/")
+        cfg.party_line.cast = name
+        cfg.party_line.roster, cfg.party_line.shared = f"casts/{name}/cast.toml", f"casts/{name}/shared.md"
     a = cfg.audio
     if a.volume_control and not (a.volume_step_db > 0 and a.volume_min_db < a.volume_max_db):
         raise ConfigError("audio.volume_step_db must be positive and volume_min_db below volume_max_db")

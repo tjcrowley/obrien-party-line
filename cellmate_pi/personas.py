@@ -133,6 +133,7 @@ class Directory:
         self._last_mystery: int | None = None
         self.host: Character | None = None  # optional roster row for dial 1, replacing Cellmate
         self.operator_name, self.operator_prompt = "Dorothy", OPERATOR_PROMPT
+        self.cast_voices: dict[str, str] = {}  # realtime_voice from the roster rows
         if cfg.party_line.enabled:
             self._load_party_line()
 
@@ -143,6 +144,8 @@ class Directory:
             if not row.get("enabled", True):
                 continue
             dial = int(row["dial"])
+            if "realtime_voice" in row:
+                self.cast_voices[row["name"]] = row["realtime_voice"]
             if dial == 0:
                 self.operator_lines = tuple(row["greetings"])
                 self.operator_name = row.get("name", self.operator_name)
@@ -160,7 +163,7 @@ class Directory:
         self.shared = self.cfg.path(self.cfg.party_line.shared).read_text(encoding="utf-8").strip()
 
     def voice(self, name: str) -> str:
-        return self.cfg.voices.get(name) or DEFAULT_VOICES.get(name, "cedar")
+        return self.cast_voices.get(name) or self.cfg.voices.get(name) or DEFAULT_VOICES.get(name, "cedar")
 
     def resolve(self, digit: int) -> int | None:
         """The extension that answers ``digit``, or None if it isn't in service."""
