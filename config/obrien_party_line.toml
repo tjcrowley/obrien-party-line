@@ -14,7 +14,7 @@ greetings = [
 [[character]]
 dial = 1
 name = "Sparks"
-date = "1943-10-01"
+date = "1944-08-15"
 persona = "assets/obrien/sparks.md"
 greetings = [
   "Radio room, O'Brien. Sparks here. Keep it quick, I've got a watch to stand.",

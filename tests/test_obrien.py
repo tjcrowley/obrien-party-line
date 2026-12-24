@@ -31,6 +31,11 @@ def test_characters_live_in_their_own_time():
         assert p.voice == d.cfg.voices[p.name]
 
 
+def test_sparks_is_on_the_normandy_run():
+    p = directory().persona(1, NoMemory(), now=datetime(2026, 12, 23, 14, 0))
+    assert "August 15, 1944" in p.instructions and "Normandy" in p.instructions
+
+
 def test_operator_reads_the_ship_directory():
     op = directory().operator()
     assert op.name == "Operator" and "Wren" in op.instructions

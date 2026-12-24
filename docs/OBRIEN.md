@@ -15,7 +15,7 @@ To try a call from a terminal: `.venv/bin/cellmate-pi -c config/obrien.toml run 
 
 | Dial | Who answers | In-character date |
 |---|---|---|
-| 1, or just lift | Sparks, radio officer on the O'Brien (invented) | October 1943 |
+| 1, or just lift | Sparks, radio officer on the O'Brien (invented) | August 1944, Normandy runs |
 | 2 | Captain "Johnny" Walker | March 1944 |
 | 3 | Admiral Sir Max Horton | May 1943 |
 | 4 | Captain Gilbert Roberts | February 1943 |
